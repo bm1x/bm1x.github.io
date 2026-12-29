@@ -22,7 +22,7 @@
 :root{color-scheme:dark;--paper:#090d14;--ink:#f2f5fa;--muted:#a7b2c3;--accent:#9bc4ff;--line:#233041;--panel:#111823;--blue:#5c91e5}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse 68% 460px at 84% 1%,rgba(49,83,145,.22),transparent 75%),radial-gradient(ellipse 58% 420px at 6% 60%,rgba(31,53,84,.10),transparent 85%),var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 90% 80% at 88% 86%,rgba(31,75,165,.36),transparent 67%),radial-gradient(ellipse 75% 70% at 0% 10%,rgba(50,42,125,.26),transparent 72%),linear-gradient(145deg,#141733 0%,#0b1024 52%,#101c3b 100%);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-underline-offset:4px}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
 .wrap{max-width:1160px;margin:0 auto;padding:0 40px}
@@ -58,7 +58,7 @@ footer p{margin:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* Ambient particle layer and restrained, pointer-driven card motion. */
-#ambient-dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.72}
+#ambient-dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.94}
 header,main,footer{position:relative;z-index:1}
 .section{--rx:0deg;--ry:0deg;--shine-x:50%;--shine-y:50%;position:relative;transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transform-origin:center;transition:transform .28s ease-out,border-color .2s,box-shadow .2s,background .2s;isolation:isolate}
 .section::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 65% 80% at var(--shine-x) var(--shine-y),rgba(152,191,255,.10),transparent 80%);opacity:0;transition:opacity .2s}
@@ -87,34 +87,58 @@ header,main,footer{position:relative;z-index:1}
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const precise = window.matchMedia('(hover: hover) and (pointer: fine)');
   let w=0,h=0,dpr=1,frame=0,last=0;
+  let stars=[],stream=[];
+  function rng(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+  function rebuild(){
+    const rand=rng(291226);
+    const area=w*h;
+    const count=Math.min(500,Math.max(130,Math.round(area/3100)));
+    const trailCount=w<640?1050:2100;
+    stars=Array.from({length:count},()=>({x:rand(),y:rand(),r:.28+Math.pow(rand(),2.3)*1.1,a:.12+rand()*.47,p:rand()*Math.PI*2}));
+    stream=Array.from({length:trailCount},()=>({
+      x:rand()*1.20-.10,
+      spread:(rand()+rand()+rand()+rand()-2)*.65,
+      r:.35+Math.pow(rand(),1.8)*1.25,
+      a:.16+rand()*.62,
+      p:rand()*Math.PI*2,
+      v:.7+rand()*.65,
+      shade:rand()
+    }));
+  }
   function resize(){
     w=window.innerWidth; h=window.innerHeight;
     dpr=Math.min(window.devicePixelRatio||1,1.5);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
+    rebuild();
     if(reduced.matches)draw(0);
   }
   function draw(t){
     if(!ctx||!w||!h)return;
     ctx.clearRect(0,0,w,h);
-    // A fine field of dots, flowing in gentle curved waves.
-    const step=w<640?24:29;
-    const columns=Math.ceil(w/step)+4, rows=Math.ceil(h/step)+4;
-    for(let j=0;j<rows;j++){
-      for(let i=0;i<columns;i++){
-        const x=(i-2)*step, y=(j-2)*step;
-        const phase=x*.010+y*.006+t*.00042;
-        const dx=Math.sin(y*.012+t*.00026)*6;
-        const dy=Math.sin(phase)*7+Math.cos(x*.008-t*.00022)*3;
-        const px=x+dx, py=y+dy;
-        const edge=Math.max(.12,Math.min(1,px/w*.65+.30));
-        const wave=(Math.sin(phase)+1)*.5;
-        const alpha=(.07+.13*wave)*edge;
-        ctx.beginPath();
-        ctx.fillStyle='rgba(116,169,249,'+alpha.toFixed(3)+')';
-        ctx.arc(px,py,.65+wave*.48,0,Math.PI*2);
-        ctx.fill();
-      }
+    // Sparse, irregular starfield behind the content.
+    for(const s of stars){
+      const twinkle=.82+.18*Math.sin(s.p+t*.00065);
+      ctx.beginPath();
+      ctx.fillStyle='rgba(191,212,255,'+(s.a*twinkle).toFixed(3)+')';
+      ctx.arc(s.x*w,s.y*h,s.r,0,Math.PI*2);ctx.fill();
+    }
+    // The dense ribbon rises diagonally with an organic S-curve.
+    // Its particles travel gently along the curve, with no hard grid.
+    const band=Math.max(16,Math.min(46,Math.min(w,h)*.045));
+    for(const p of stream){
+      const u=((p.x+.10+t*.0000065*p.v)%1.20)-.10;
+      const curve=1.02-.85*u+.07*Math.sin((u-.04)*Math.PI*2);
+      const drift=Math.sin(p.p+t*.00055)*3;
+      const sy=curve*h+(p.spread*band*(.88+.22*Math.sin(u*7)))+drift;
+      const sx=u*w;
+      const twinkle=.77+.23*Math.sin(p.p+t*.0011);
+      const fade=Math.min(1,Math.max(0,(u+.09)/.08),Math.max(0,(1.09-u)/.08));
+      const a=p.a*twinkle*fade;
+      if(a<=0)continue;
+      ctx.beginPath();
+      ctx.fillStyle=p.shade>.84?'rgba(219,235,255,'+a.toFixed(3)+')':p.shade>.38?'rgba(127,179,255,'+a.toFixed(3)+')':'rgba(91,137,232,'+a.toFixed(3)+')';
+      ctx.arc(sx,sy,p.r,0,Math.PI*2);ctx.fill();
     }
   }
   function tick(t){
