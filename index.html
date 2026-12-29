@@ -56,9 +56,18 @@ footer{border-top:1px solid var(--line);padding:25px 0 32px;color:#8997aa;font-s
 footer p{margin:0}
 @media(max-width:640px){.wrap{padding:0 22px}nav{min-height:68px;gap:10px;padding:13px 0}.name{font-size:14px}.navlinks{gap:16px;font-size:13px}.hero{padding:62px 0 45px}.hero h1{font-size:clamp(49px,12vw,72px);margin-bottom:18px}.subtitle{font-size:17px;margin-bottom:16px}.lead{font-size:17px}.links{margin-top:24px;gap:9px}.links a{min-width:0;padding:10px 16px}.content{grid-template-columns:1fr;gap:12px;padding:24px 0 36px}.section{padding:24px 22px}.section h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Ambient particle layer and restrained, pointer-driven card motion. */
+#ambient-dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.72}
+header,main,footer{position:relative;z-index:1}
+.section{--rx:0deg;--ry:0deg;--shine-x:50%;--shine-y:50%;position:relative;transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transform-origin:center;transition:transform .28s ease-out,border-color .2s,box-shadow .2s,background .2s;isolation:isolate}
+.section::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 65% 80% at var(--shine-x) var(--shine-y),rgba(152,191,255,.10),transparent 80%);opacity:0;transition:opacity .2s}
+@media(hover:hover) and (pointer:fine){.section.is-tilting{z-index:2;transition:transform .12s ease-out,border-color .2s,box-shadow .2s;box-shadow:0 18px 45px rgba(0,0,0,.29)}.section.is-tilting::after{opacity:1}}
+@media(prefers-reduced-motion:reduce){.section{transform:none!important}}
 </style>
 </head>
 <body>
+<canvas id="ambient-dots" aria-hidden="true"></canvas>
 <header><div class="wrap"><nav aria-label="Main navigation"><a class="name" href="#top">Belal Mukbil</a><div class="navlinks"><a href="#business">Business</a><a href="#sport">Sport</a><a href="#background">Background</a></div></nav></div></header>
 <main id="top" class="wrap">
 <section class="hero" aria-labelledby="name"><h1 id="name">Belal Mukbil</h1><p class="subtitle">Founder · App Developer · Hybrid Athlete</p><p class="lead">Belal Mukbil is a UK-based founder, independent app developer and hybrid athlete with interests in business development, marketing and artificial intelligence.</p><div class="links"><a href="https://www.linkedin.com/in/belalmukbil/">LinkedIn</a><a href="https://about.me/belal.mukbil">About.me</a><a href="https://belra.app/">BELRA</a></div></section>
@@ -70,4 +79,89 @@ footer p{margin:0}
 </div>
 </main>
 <footer><div class="wrap"><p>Belal Mukbil · Personal professional profile</p></div></footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('ambient-dots');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const precise = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let w=0,h=0,dpr=1,frame=0,last=0;
+  function resize(){
+    w=window.innerWidth; h=window.innerHeight;
+    dpr=Math.min(window.devicePixelRatio||1,1.5);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(reduced.matches)draw(0);
+  }
+  function draw(t){
+    if(!ctx||!w||!h)return;
+    ctx.clearRect(0,0,w,h);
+    // A fine field of dots, flowing in gentle curved waves.
+    const step=w<640?24:29;
+    const columns=Math.ceil(w/step)+4, rows=Math.ceil(h/step)+4;
+    for(let j=0;j<rows;j++){
+      for(let i=0;i<columns;i++){
+        const x=(i-2)*step, y=(j-2)*step;
+        const phase=x*.010+y*.006+t*.00042;
+        const dx=Math.sin(y*.012+t*.00026)*6;
+        const dy=Math.sin(phase)*7+Math.cos(x*.008-t*.00022)*3;
+        const px=x+dx, py=y+dy;
+        const edge=Math.max(.12,Math.min(1,px/w*.65+.30));
+        const wave=(Math.sin(phase)+1)*.5;
+        const alpha=(.07+.13*wave)*edge;
+        ctx.beginPath();
+        ctx.fillStyle='rgba(116,169,249,'+alpha.toFixed(3)+')';
+        ctx.arc(px,py,.65+wave*.48,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+  function tick(t){
+    if(document.hidden || reduced.matches){frame=0;return;}
+    if(t-last>=33){draw(t);last=t;}
+    frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+    if(document.hidden)return;
+    if(reduced.matches)draw(0); else frame=requestAnimationFrame(tick);
+  }
+  if(ctx){
+    resize();sync();
+    window.addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',sync);
+    reduced.addEventListener('change',sync);
+  }
+  document.querySelectorAll('.section').forEach(card=>{
+    let rect;
+    const reset=()=>{
+      card.classList.remove('is-tilting');
+      card.style.setProperty('--rx','0deg');
+      card.style.setProperty('--ry','0deg');
+      rect=null;
+    };
+    card.addEventListener('pointerenter',ev=>{
+      if(!precise.matches||reduced.matches||ev.pointerType==='touch')return;
+      rect=card.getBoundingClientRect();
+      card.classList.add('is-tilting');
+    });
+    card.addEventListener('pointermove',ev=>{
+      if(!rect||!precise.matches||reduced.matches)return;
+      const clamp=v=>Math.max(-1,Math.min(1,v));
+      const x=clamp((ev.clientX-rect.left)/rect.width*2-1);
+      const y=clamp((ev.clientY-rect.top)/rect.height*2-1);
+      card.style.setProperty('--rx',(-y*3.5).toFixed(2)+'deg');
+      card.style.setProperty('--ry',(x*3.5).toFixed(2)+'deg');
+      card.style.setProperty('--shine-x',((x+1)*50).toFixed(1)+'%');
+      card.style.setProperty('--shine-y',((y+1)*50).toFixed(1)+'%');
+    });
+    card.addEventListener('pointerleave',reset);
+    card.addEventListener('pointercancel',reset);
+    window.addEventListener('scroll',reset,{passive:true});
+    reduced.addEventListener('change',reset);
+  });
+})();
+</script>
 </body></html>
