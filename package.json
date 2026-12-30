@@ -3,8 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=js/site.js",
+    "build": "npm run build:site && npm run build:holo",
+    "build:site": "esbuild src/main.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=js/site.js",
+    "build:holo": "esbuild src/holo/main.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=js/holo.js",
     "dev": "esbuild src/main.js --bundle --format=esm --outfile=js/site.js --servedir=. --serve=127.0.0.1:4173"
   },
-  "devDependencies": { "esbuild": "^0.28.0", "three": "0.188.0" }
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "esbuild": "^0.28.0",
+    "three": "0.188.0"
+  }
 }

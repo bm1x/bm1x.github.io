@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hold anything in your bare hands | Belal Mukbil</title>
+<meta name="description" content="Type a word, or add a photo or 3D file, and it turns into a hologram. Then grab it, spin it and pull it apart with your own hands. It all happens in your browser.">
+<link rel="canonical" href="https://bm1x.github.io/holo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hold anything in your bare hands">
+<meta property="og:description" content="Type a word and it turns into a hologram. Then grab it, spin it and pull it apart with your own hands.">
+<meta property="og:url" content="https://bm1x.github.io/holo/">
+<meta property="og:image" content="https://bm1x.github.io/assets/og-holo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hand made of light holding a hologram">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; form-action 'none'; img-src 'self' blob: data:">
+<link rel="icon" href="../assets/icon.png">
+<link rel="preload" href="../assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/holo.css">
+</head>
+<body data-mode="demo">
+<video id="me" playsinline muted aria-hidden="true"></video>
+<canvas id="holo" role="img" aria-label="Things floating as holograms, ready to pick up"></canvas>
+<canvas id="hands" aria-hidden="true"></canvas>
+<a class="pill home" href="../" aria-label="Back to Belal's portfolio">BM</a>
+<main id="ask">
+  <h1>Hold anything in your bare hands</h1>
+  <p>Type a word like guitar and it turns into a hologram. Your name, photos and 3D files work too. <span>Your camera sees your hands, so you can grab it, spin it and pull it apart.</span></p>
+  <div><button id="start" class="pill main" type="button">Turn on camera</button><button class="pill add" type="button">Add yours</button><button id="mouse" class="pill" type="button">No camera</button></div>
+  <p id="note" role="status">Your video and files never leave this device.</p>
+</main>
+<a id="by" href="../">Made by Belal Mukbil</a>
+<p id="tip" role="status"></p>
+<div id="deck"><div id="pick" class="pill" role="group" aria-label="Choose one"></div><button class="pill add" type="button">Add yours</button><button id="save" class="pill" type="button">Save a clip</button><button id="hide" class="pill" type="button" aria-pressed="false">Hide my video</button><button id="stop" class="pill" type="button">Stop</button></div>
+<dialog id="add" tabindex="-1" aria-labelledby="addh">
+  <button class="shut" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="addh">Add yours</h2>
+  <form id="words"><label for="word">Type an object, like guitar or blue car</label><div id="type"><input id="word" maxlength="24" autocomplete="off" autocapitalize="off" enterkeyhint="done"><output id="guess" for="word"></output></div><div><button class="pill main">Make the object</button><button id="letters" class="pill" type="button">Make 3D letters</button></div></form>
+  <label id="drop"><input id="file" type="file" multiple accept="image/*,.glb,.stl"><b>Choose a photo or 3D file</b><span>JPG, PNG, GLB or STL. You can drop it here too.</span></label>
+  <p id="bad" role="alert"></p>
+  <div id="shelf"><button id="lucky" type="button">Surprise me</button></div>
+</dialog>
+<dialog id="clip" aria-labelledby="cliph">
+  <button class="shut" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="cliph">Your clip</h2>
+  <video id="show" playsinline muted loop controls></video>
+  <div><button id="share" class="pill main" type="button">Share</button><a id="keep" class="pill">Download</a></div>
+  <p id="clipnote"></p>
+</dialog>
+<p id="nope">This page needs 3D graphics, and your browser has them switched off. Try another browser, or turn on hardware acceleration in this one.</p>
+<script type="module" src="../js/holo.js"></script>
+</body>
+</html>
