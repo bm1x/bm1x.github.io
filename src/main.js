@@ -112,12 +112,14 @@ document.querySelectorAll('.charm-links a').forEach(a => a.addEventListener('cli
 
 const apps = [
   { name: 'BELRA', about: $('#app-about').textContent, line: 'A mobile self-improvement app focused on progress, routines and accountability.', url: 'https://apps.apple.com/gb/app/belra-level-up-your-life/id6839760961', icon: 'assets/apps/belra.jpg', edge: '#0b1233' },
-  { name: 'Dotto', about: 'Belal also made Dotto, the classic pen-and-paper game of dots and boxes for iPhone and iPad. Play a friend on one phone or take on the computer at three levels, on boards of 9, 16 or 25 boxes. It\u2019s free, works offline and needs no account.', line: 'The dots-and-boxes classic, for two.', url: 'https://apps.apple.com/gb/app/dotto-dots-and-boxes/id6848826577', icon: 'assets/apps/dotto.jpg', edge: '#ffc93c' }
+  { name: 'Dotto', about: 'Belal also made Dotto, the classic pen-and-paper game of dots and boxes for iPhone and iPad. Play a friend on one phone or take on the computer at three levels, on boards of 9, 16 or 25 boxes. It\u2019s free, works offline and needs no account.', line: 'The dots-and-boxes classic, for two.', url: 'https://apps.apple.com/gb/app/dotto-dots-and-boxes/id6848826577', icon: 'assets/apps/dotto.jpg', edge: '#ffc93c' },
+  { name: 'Holo', about: 'Type a word like guitar and Holo turns it into a hologram. Your webcam follows your hands, so you can grab it, spin it and pull it apart. Belal built it to run right in the browser, and your video never leaves your device.', line: 'Hold holograms in your bare hands.', url: 'holo/', icon: 'assets/apps/holo.jpg', edge: '#6a4dff', go: 'Try Holo in your browser' }
 ];
 const cap = $('#app-caption'), open = $('#app-open'), about = $('#app-about'), more = $('#app-link');
 const show = i => {
+  const go = apps[i].go || `View ${apps[i].name} on the App Store`;
   for (const e of [cap, about, more]) e.classList.add('swap');
-  setTimeout(() => { cap.querySelector('strong').textContent = apps[i].name; cap.querySelector('span').textContent = apps[i].line; open.href = apps[i].url; open.setAttribute('aria-label', `View ${apps[i].name} on the App Store`); about.textContent = apps[i].about; more.href = apps[i].url; more.textContent = `View ${apps[i].name} on the App Store`; for (const e of [cap, about, more]) e.classList.remove('swap'); }, 150);
+  setTimeout(() => { cap.querySelector('strong').textContent = apps[i].name; cap.querySelector('span').textContent = apps[i].line; open.href = apps[i].url; open.setAttribute('aria-label', go); about.textContent = apps[i].about; more.href = apps[i].url; more.textContent = go; for (const e of [cap, about, more]) e.classList.remove('swap'); }, 150);
 };
 
 await Promise.all([document.fonts.load('700 40px Bricolage'), document.fonts.load('500 40px Bricolage')]).catch(() => {});
